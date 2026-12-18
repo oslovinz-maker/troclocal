@@ -37,8 +37,40 @@ jobs:
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap copy android
           npx cap sync android
+          mkdir -p android/app/src/main/assets/public
+          cp -r www/* android/app/src/main/assets/public/
+
+      - name: Install Pillow for launcher icons
+        run: python3 -m pip install --user pillow
+
+      - name: Generate Android mipmap icons (if www/icon.jpg exists)
+        run: |
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+
+          src = "www/icon.jpg"
+          if not os.path.exists(src):
+              print("www/icon.jpg absent : icone par defaut conservee.")
+              raise SystemExit(0)
+
+          img = Image.open(src).convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in sizes.items():
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(f"{out_dir}/ic_launcher.png")
+              resized.save(f"{out_dir}/ic_launcher_round.png")
+          print("Icones mipmap generees.")
+          EOF
 
       - name: Build Debug APK
         run: |
