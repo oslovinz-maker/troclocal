@@ -24,7 +24,6 @@
       --amber-light: #FEF3C7;
       --radius: 14px;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -32,44 +31,31 @@
       color: var(--text);
       padding-bottom: calc(86px + env(safe-area-inset-bottom));
     }
-
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--teal), var(--teal-dark));
       color: #fff;
       padding: calc(12px + env(safe-area-inset-top)) 16px 14px;
       box-shadow: 0 4px 16px rgba(13, 148, 136, 0.22);
     }
     .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      max-width: 960px;
-      margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; max-width: 960px; margin: 0 auto;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-img {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: #fff; flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      width: 42px; height: 42px; border-radius: 12px; background: #fff; flex-shrink: 0;
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand h1 { font-size: 18px; font-weight: 800; }
     .brand p { font-size: 11px; opacity: 0.92; }
-
     .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .pill-btn {
       border: none; border-radius: 999px; padding: 8px 12px;
       font-size: 12px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 5px;
     }
     .pill-coral { background: var(--coral); color: #fff; }
     .pill-light { background: rgba(255,255,255,0.2); color: #fff; }
-
     main { max-width: 960px; margin: 0 auto; padding: 14px; }
-
     .search-panel {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 12px; margin-bottom: 14px;
@@ -77,6 +63,432 @@
     }
     .search-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 620px) { .search-grid { grid-template-columns: 1fr; } }
-
     input, select, textarea {
-      width: 100%; border: 1px solid var(--border); border
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .distance-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+    input[type="range"] { accent-color: var(--teal); padding: 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--teal-dark); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card.boosted { border: 2px solid var(--coral); }
+    .thumb {
+      height: 132px; display: grid; place-items: center; font-size: 46px; position: relative;
+      background: linear-gradient(135deg, var(--teal-light), #E0F2FE);
+    }
+    .badge {
+      position: absolute; top: 8px; left: 8px; padding: 4px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-match { background: var(--green-light); color: var(--green); }
+    .badge-boost { left: auto; right: 8px; background: var(--coral-light); color: var(--coral-dark); }
+    .fav-btn {
+      position: absolute; bottom: 8px; right: 8px; width: 34px; height: 34px;
+      border-radius: 50%; border: none; background: rgba(255,255,255,0.92); cursor: pointer; font-size: 16px;
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+    .title { font-size: 15px; font-weight: 700; }
+    .want { background: #F1F5F9; border-radius: 9px; padding: 7px 9px; font-size: 12px; }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .btn { border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; flex: 1; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-ghost { background: #F1F5F9; color: var(--text); flex: 0 0 auto; }
+    .section-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .section-card h2 { font-size: 16px; margin-bottom: 8px; }
+    .msg-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .msg-status { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+    .st-pending { background: var(--amber-light); color: var(--amber); }
+    .st-done { background: var(--green-light); color: var(--green); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav-btn.active { color: var(--teal); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; display: grid; gap: 10px; }
+    .toast { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 60; }
+    .toast.show { display: block; }
+    #debugError { display: none; margin: 12px; padding: 12px; border-radius: 10px; background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; font-size: 12px; white-space: pre-wrap; }
+    .auth-box { display: grid; gap: 8px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .auth-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <svg class="brand-img" viewBox="0 0 64 64" aria-label="TrocLocal">
+          <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
+          <path d="M18 24h22l-5-5m5 5-5 5" fill="none" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M46 40H24l5 5m-5-5 5-5" fill="none" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>TrocLocal v2</h1>
+          <p id="headerSubtitle">Troc de proximité • Matching actif</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn pill-light" id="plusBtn">⭐ Troc+</button>
+        <button class="pill-btn pill-coral" id="openCreateBtn">+ Déposer</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="debugError"></div>
+  <main id="app">
+    <div class="section-card">Initialisation de TrocLocal...</div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="explore"><span>🔎</span>Explorer</button>
+    <button class="nav-btn" data-tab="matches"><span>✨</span>Matchs</button>
+    <button class="nav-btn" data-tab="messages"><span>💬</span>Échanges</button>
+    <button class="nav-btn" data-tab="profile"><span>👤</span>Profil</button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var SUPABASE_URL = "https://sirawzydradgyzeuumyv.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_hgiyrGqjhlCls8zStzVQ_g_BUAnh4_-";
+    var SESSION_KEY = "troclocal_sb_session_v1";
+    var STORAGE_KEY = "troclocal_v2_state";
+
+    function showError(msg) {
+      var box = document.getElementById("debugError");
+      if (box) { box.style.display = "block"; box.textContent = msg; }
+    }
+    window.onerror = function (msg, url, line) {
+      showError("Erreur JS : " + msg + (line ? " (ligne " + line + ")" : ""));
+    };
+
+    var CATEGORIES = [
+      { id: "Véhicules & Auto-Moto", icon: "🚗", kg: 45 },
+      { id: "Bricolage & Outillage", icon: "🛠️", kg: 8 },
+      { id: "Jardin & Extérieur", icon: "🌿", kg: 12 },
+      { id: "Maison & Ameublement", icon: "🛋️", kg: 22 },
+      { id: "Électroménager", icon: "🔌", kg: 18 },
+      { id: "High-Tech & Multimédia", icon: "💻", kg: 3 },
+      { id: "Mode & Accessoires", icon: "🧥", kg: 2 },
+      { id: "Sport & Loisirs", icon: "🚲", kg: 14 },
+      { id: "Jeux & Jouets", icon: "🎲", kg: 3 },
+      { id: "Bébé & Puériculture", icon: "👶", kg: 6 },
+      { id: "Livres & Culture", icon: "📚", kg: 2 },
+      { id: "Animaux", icon: "🐾", kg: 4 },
+      { id: "Services & Coups de main", icon: "🤝", kg: 1 }
+    ];
+
+    var DEFAULT_STATE = {
+      tab: "explore", search: "", city: "", category: "Toutes", maxKm: 150,
+      isPlus: false, ecoKg: 18, completedSwaps: 2, favorites: [],
+      userInventory: [
+        { id: "inv-1", title: "Perceuse sans fil 18V + batterie", category: "Bricolage & Outillage", wants: "Sport & Loisirs, Jardin & Extérieur" },
+        { id: "inv-2", title: "Coffret BD & romans (15 livres)", category: "Livres & Culture", wants: "Services & Coups de main, Jeux & Jouets" }
+      ],
+      listings: [
+        { id: "l-1", title: "Vélo VTC adulte révisé", category: "Sport & Loisirs", city: "Dudelange", distanceKm: 4, owner: "Claire M.", rating: 4.9, offers: "Vélo VTC taille M", wants: "Bricolage & Outillage, Électroménager", desc: "Idéal trajets quotidiens.", boosted: true },
+        { id: "l-2", title: "Remorque bagagère freinée", category: "Véhicules & Auto-Moto", city: "Esch-sur-Alzette", distanceKm: 11, owner: "Marc L.", rating: 4.8, offers: "Remorque compacte", wants: "Jardin & Extérieur, Services & Coups de main", desc: "Prêt pour week-end ou déménagement.", boosted: false },
+        { id: "l-3", title: "Taille-haie thermique + bidon", category: "Jardin & Extérieur", city: "Thionville", distanceKm: 19, owner: "Sofia R.", rating: 5.0, offers: "Taille-haie 55 cm", wants: "Bricolage & Outillage, Maison & Ameublement", desc: "Révisé cet automne.", boosted: false }
+      ],
+      swaps: [
+        { id: "s-1", listingTitle: "Vélo VTC adulte révisé", partner: "Claire M.", offeredItem: "Perceuse sans fil 18V + batterie", status: "pending", myConfirm: false, messages: ["Bonjour ! Ta perceuse m'intéresse."] }
+      ]
+    };
+
+    function safeGet(key) { try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; } }
+    function safeSet(key, val) { try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {} }
+    function safeDel(key) { try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {} }
+
+    var session = null;
+    try { session = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch (e) { session = null; }
+
+    var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    try {
+      var raw = safeGet(STORAGE_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          for (var k in DEFAULT_STATE) {
+            if (p[k] !== undefined && p[k] !== null) state[k] = p[k];
+          }
+          if (!Array.isArray(state.listings) || !state.listings.length) state.listings = DEFAULT_STATE.listings.slice();
+          if (!Array.isArray(state.userInventory) || !state.userInventory.length) state.userInventory = DEFAULT_STATE.userInventory.slice();
+          if (!Array.isArray(state.swaps) || !state.swaps.length) state.swaps = DEFAULT_STATE.swaps.slice();
+        }
+      }
+    } catch (e) {}
+
+    function saveState() { safeSet(STORAGE_KEY, JSON.stringify(state)); }
+    function saveSession(s) { session = s; if (s) safeSet(SESSION_KEY, JSON.stringify(s)); else safeDel(SESSION_KEY); }
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(function () { el.classList.remove("show"); }, 2400);
+    }
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+    function iconFor(cat) {
+      for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === cat) return CATEGORIES[i].icon;
+      return "📦";
+    }
+    function matchScore(l) {
+      var cats = state.userInventory.map(function (i) { return i.category; });
+      var w = String(l.wants || "").toLowerCase();
+      var s = 0;
+      if (cats.some(function (c) { return w.indexOf(String(c).toLowerCase()) !== -1; })) s += 70;
+      if (l.distanceKm <= 15) s += 20;
+      if (l.rating >= 4.8) s += 10;
+      return Math.min(100, s);
+    }
+
+    function sbRequest(path, method, body, useUserToken) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open(method || "GET", SUPABASE_URL + path, true);
+          xhr.timeout = 6000;
+          xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+          var token = (useUserToken && session && session.access_token) ? session.access_token : SUPABASE_ANON_KEY;
+          xhr.setRequestHeader("Authorization", "Bearer " + token);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          if (method === "POST") xhr.setRequestHeader("Prefer", "return=minimal");
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); } catch (e) { resolve(null); }
+              } else {
+                reject(new Error("HTTP " + xhr.status));
+              }
+            }
+          };
+          xhr.ontimeout = function () { reject(new Error("Timeout")); };
+          xhr.onerror = function () { reject(new Error("Réseau")); };
+          xhr.send(body ? JSON.stringify(body) : null);
+        } catch (e) { reject(e); }
+      });
+    }
+
+    function syncFromCloud() {
+      sbRequest("/rest/v1/listings?select=*&order=created_at.desc", "GET", null, false)
+        .then(function (rows) {
+          if (Array.isArray(rows) && rows.length) {
+            var myId = session && session.user ? session.user.id : null;
+            state.listings = rows.map(function (r) {
+              return {
+                id: r.id, ownerId: r.owner_id, title: r.title, category: r.category,
+                city: r.city, distanceKm: r.distance_km != null ? r.distance_km : 5,
+                owner: r.owner_id === myId ? "Moi" : "Membre", rating: 4.9,
+                offers: r.offers || r.title, wants: r.wants || "Ouvert aux propositions",
+                desc: r.description || "", boosted: Boolean(r.boosted)
+              };
+            });
+            saveState();
+            render();
+          }
+        })
+        .catch(function () {});
+    }
+
+    function renderCard(l) {
+      var score = matchScore(l);
+      var isFav = state.favorites.indexOf(l.id) !== -1;
+      return (
+        '<article class="card ' + (l.boosted ? "boosted" : "") + '">' +
+          '<div class="thumb">' +
+            (score >= 70 ? '<span class="badge badge-match">Match ' + score + '%</span>' : '') +
+            (l.boosted ? '<span class="badge badge-boost">Boost 48h</span>' : '') +
+            '<span>' + iconFor(l.category) + '</span>' +
+            '<button class="fav-btn" data-fav="' + esc(l.id) + '">' + (isFav ? "❤️" : "🤍") + '</button>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="meta"><span>' + esc(l.category) + '</span><span>' + esc(l.city) + ' • ' + esc(l.distanceKm) + ' km</span></div>' +
+            '<div class="title">' + esc(l.title) + '</div>' +
+            '<p style="font-size:12px;color:var(--muted)">' + esc(l.desc) + '</p>' +
+            '<div class="want"><strong>Recherche :</strong> ' + esc(l.wants) + '</div>' +
+            '<div class="meta"><span>' + esc(l.owner) + '</span><span>★ ' + esc(l.rating) + '</span></div>' +
+            '<div class="card-actions"><button class="btn btn-primary" data-troc="' + esc(l.id) + '">Proposer un troc</button></div>' +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function renderExplore() {
+      var q = String(state.search || "").trim().toLowerCase();
+      var c = String(state.city || "").trim().toLowerCase();
+      var items = state.listings.filter(function (l) {
+        return (!q || (l.title + " " + l.wants + " " + l.desc).toLowerCase().indexOf(q) !== -1) &&
+               (!c || String(l.city || "").toLowerCase().indexOf(c) !== -1) &&
+               (state.category === "Toutes" || l.category === state.category) &&
+               (Number(l.distanceKm || 0) <= Number(state.maxKm || 150));
+      });
+      var chips = ["Toutes"].concat(CATEGORIES.map(function (x) { return x.id; }));
+      return (
+        '<div class="stats-grid">' +
+          '<div class="stat-card"><div class="stat-val">' + state.listings.length + '</div><div class="stat-lbl">Annonces</div></div>' +
+          '<div class="stat-card"><div class="stat-val">' + state.completedSwaps + '</div><div class="stat-lbl">Trocs conclus</div></div>' +
+          '<div class="stat-card"><div class="stat-val">' + state.ecoKg + ' kg</div><div class="stat-lbl">CO₂ évité</div></div>' +
+        '</div>' +
+        '<div class="search-panel">' +
+          '<div class="search-grid">' +
+            '<input id="searchInput" placeholder="Rechercher..." value="' + esc(state.search) + '" />' +
+            '<input id="cityInput" placeholder="Ville..." value="' + esc(state.city) + '" />' +
+          '</div>' +
+          '<div class="filter-bar">' +
+            chips.map(function (cat) {
+              return '<button class="chip ' + (state.category === cat ? "active" : "") + '" data-cat="' + esc(cat) + '">' + (cat === "Toutes" ? "Toutes" : iconFor(cat) + " " + esc(cat)) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="grid">' + (items.length ? items.map(renderCard).join("") : '<div class="section-card">Aucune annonce.</div>') + '</div>'
+      );
+    }
+
+    function renderMatches() {
+      var m = state.listings.filter(function (l) { return matchScore(l) >= 70; });
+      return '<div class="section-card"><h2>✨ Matchs (' + m.length + ')</h2></div><div class="grid">' + (m.length ? m.map(renderCard).join("") : '<div class="section-card">Aucun match pour l’instant.</div>') + '</div>';
+    }
+
+    function renderMessages() {
+      return '<div class="section-card"><h2>💬 Échanges</h2>' + state.swaps.map(function (s) {
+        return '<div class="msg-item"><strong>' + esc(s.listingTitle) + '</strong><span class="msg-status ' + (s.status === "done" ? "st-done" : "st-pending") + '">' + (s.status === "done" ? "Conclu" : "En cours") + '</span><div style="font-size:12px;color:var(--muted);margin-top:4px">Avec ' + esc(s.partner) + ' • Offre : ' + esc(s.offeredItem) + '</div></div>';
+      }).join("") + '</div>';
+    }
+
+    function renderProfile() {
+      var authHtml = (session && session.user && session.user.email)
+        ? '<div class="auth-box"><div>Connecté : <strong>' + esc(session.user.email) + '</strong></div><button class="btn btn-ghost" id="btnSignOut">Déconnexion</button></div>'
+        : '<div class="auth-box"><strong>Compte Supabase</strong><input id="authEmail" type="email" placeholder="E-mail" /><input id="authPassword" type="password" placeholder="Mot de passe" /><div class="auth-row"><button class="btn btn-primary" id="btnSignIn">Connexion</button><button class="btn btn-coral" id="btnSignUp">Inscription</button></div></div>';
+      return '<div class="section-card"><h2>🔐 Compte & Cloud</h2>' + authHtml + '<h2>👤 Inventaire (' + state.userInventory.length + ')</h2>' + state.userInventory.map(function (i) {
+        return '<div class="msg-item"><strong>' + iconFor(i.category) + ' ' + esc(i.title) + '</strong></div>';
+      }).join("") + '</div>';
+    }
+
+    function openCreateModal() {
+      var opts = CATEGORIES.map(function (c) { return '<option value="' + esc(c.id) + '">' + c.icon + ' ' + esc(c.id) + '</option>'; }).join("");
+      var box = document.getElementById("modalBox");
+      box.innerHTML = '<h3>Déposer une annonce</h3><input id="newTitle" placeholder="Titre" /><select id="newCat">' + opts + '</select><input id="newCity" placeholder="Ville" value="Dudelange" /><input id="newWants" placeholder="Ce que tu recherches" /><textarea id="newDesc" placeholder="Description"></textarea><div style="display:flex;gap:8px"><button class="btn btn-ghost" id="cancelModalBtn">Annuler</button><button class="btn btn-primary" id="saveListingBtn">Publier</button></div>';
+      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("cancelModalBtn").onclick = function () { document.getElementById("modalBackdrop").classList.remove("open"); };
+      document.getElementById("saveListingBtn").onclick = function () {
+        var title = document.getElementById("newTitle").value.trim();
+        if (!title) return toast("Ajoute un titre.");
+        var item = {
+          id: "l-" + Date.now(), title: title, category: document.getElementById("newCat").value,
+          city: document.getElementById("newCity").value.trim() || "Local", distanceKm: 5,
+          owner: "Moi", rating: 5.0, offers: title,
+          wants: document.getElementById("newWants").value.trim() || "Ouvert",
+          desc: document.getElementById("newDesc").value.trim() || "Disponible.", boosted: false
+        };
+        if (session && session.user && session.user.id) {
+          sbRequest("/rest/v1/listings", "POST", {
+            owner_id: session.user.id, title: item.title, category: item.category,
+            city: item.city, distance_km: 5, offers: item.offers, wants: item.wants, description: item.desc, boosted: false
+          }, true).then(function () {
+            document.getElementById("modalBackdrop").classList.remove("open");
+            toast("Publié sur Supabase !");
+            syncFromCloud();
+          }).catch(function () {
+            state.listings.unshift(item); saveState();
+            document.getElementById("modalBackdrop").classList.remove("open");
+            toast("Gardé en local."); render();
+          });
+        } else {
+          state.listings.unshift(item); saveState();
+          document.getElementById("modalBackdrop").classList.remove("open");
+          toast("Publié en local."); render();
+        }
+      };
+    }
+
+    function bindEvents() {
+      var s = document.getElementById("searchInput");
+      if (s) s.onchange = function (e) { state.search = e.target.value; saveState(); render(); };
+      var c = document.getElementById("cityInput");
+      if (c) c.onchange = function (e) { state.city = e.target.value; saveState(); render(); };
+      var cats = document.querySelectorAll("[data-cat]");
+      for (var i = 0; i < cats.length; i++) cats[i].onclick = function () { state.category = this.getAttribute("data-cat"); saveState(); render(); };
+      var favs = document.querySelectorAll("[data-fav]");
+      for (var j = 0; j < favs.length; j++) favs[j].onclick = function () {
+        var id = this.getAttribute("data-fav");
+        var idx = state.favorites.indexOf(id);
+        if (idx !== -1) state.favorites.splice(idx, 1); else state.favorites.push(id);
+        saveState(); render();
+      };
+      var bi = document.getElementById("btnSignIn");
+      if (bi) bi.onclick = function () {
+        sbRequest("/auth/v1/token?grant_type=password", "POST", {
+          email: document.getElementById("authEmail").value.trim(),
+          password: document.getElementById("authPassword").value
+        }, false).then(function (d) { saveSession(d); toast("Connecté !"); syncFromCloud(); render(); }).catch(function (e) { toast(e.message); });
+      };
+      var bu = document.getElementById("btnSignUp");
+      if (bu) bu.onclick = function () {
+        sbRequest("/auth/v1/signup", "POST", {
+          email: document.getElementById("authEmail").value.trim(),
+          password: document.getElementById("authPassword").value
+        }, false).then(function (d) {
+          if (d && d.access_token) { saveSession(d); toast("Compte créé !"); syncFromCloud(); }
+          else toast("Vérifie tes e-mails.");
+          render();
+        }).catch(function (e) { toast(e.message); });
+      };
+      var bo = document.getElementById("btnSignOut");
+      if (bo) bo.onclick = function () { saveSession(null); toast("Déconnecté"); render(); };
+    }
+
+    function render() {
+      try {
+        var navs = document.querySelectorAll(".nav-btn");
+        for (var i = 0; i < navs.length; i++) {
+          navs[i].className = "nav-btn" + (navs[i].getAttribute("data-tab") === state.tab ? " active" : "");
+        }
+        var app = document.getElementById("app");
+        if (!app) return;
+        if (state.tab === "explore") app.innerHTML = renderExplore();
+        else if (state.tab === "matches") app.innerHTML = renderMatches();
+        else if (state.tab === "messages") app.innerHTML = renderMessages();
+        else app.innerHTML = renderProfile();
+        bindEvents();
+      } catch (e) { showError("Rendu : " + e.message); }
+    }
+
+    var navBtns = document.querySelectorAll(".nav-btn");
+    for (var k = 0; k < navBtns.length; k++) {
+      navBtns[k].onclick = function () { state.tab = this.getAttribute("data-tab"); saveState(); render(); };
+    }
+    document.getElementById("openCreateBtn").onclick = openCreateModal;
+    document.getElementById("plusBtn").onclick = function () { state.tab = "profile"; render(); };
+
+    render();
+    setTimeout(syncFromCloud, 300);
+  </script>
+</body>
+</html>
