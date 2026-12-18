@@ -1,0 +1,8 @@
+{
+  "appId": "com.troclocal.app",
+  "appName": "TrocLocal",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
