@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D9488" />
+  <title>TrocLocal v2 — Application de Troc</title>
+  <style>
+    :root {
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --teal-light: #CCFBF1;
+      --coral: #F97316;
+      --coral-dark: #EA580C;
+      --coral-light: #FFEDD5;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --green: #16A34A;
+      --green-light: #DCFCE7;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 14px;
+      box-shadow: 0 4px 16px rgba(13, 148, 136, 0.22);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--coral); display: grid; place-items: center;
+      font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand p { font-size: 11px; opacity: 0.9; }
+
+    .header-actions { display: flex; gap: 8px; }
+    .pill-btn {
+      border: none; border-radius: 999px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-coral { background: var(--coral); color: #fff; }
+    .pill-light { background: rgba(255,255,255,0.18); color: #fff; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 14px; }
+
+    .search-panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 14px;
+      display: grid; gap: 10px;
+    }
+    .search-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    @media (max-width: 620px) { .search-grid { grid-template-columns: 1fr; } }
+
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .filter-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    .distance-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; font-size: 13px; color: var(--muted);
+    }
+    input[type="range"] { accent-color: var(--teal); padding: 0; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--teal-dark); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card.boosted { border: 2px solid var(--coral); }
+    .thumb {
+      height: 138px; display: grid; place-items: center;
+      font-size: 46px; position: relative;
+      background: linear-gradient(135deg, var(--teal-light), #E0F2FE);
+    }
+    .badge {
+      position: absolute; top: 8px; left: 8px;
+      padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-match { background: var(--green-light); color: var(--green); }
+    .badge-boost { left: auto; right: 8px; background: var(--coral-light); color: var(--coral-dark); }
+    .fav-btn {
+      position: absolute; bottom: 8px; right: 8px;
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.92); cursor: pointer; font-size: 16px;
+    }
+    .card-body {
