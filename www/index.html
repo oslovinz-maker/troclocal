@@ -210,6 +210,12 @@
       background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5;
       font-size: 12px; white-space: pre-wrap;
     }
+    .auth-box {
+      display: grid; gap: 8px; background: #F8FAFC;
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .auth-row { display: flex; flex-wrap: wrap; gap: 8px; }
   </style>
 </head>
 <body>
@@ -251,6 +257,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    var SUPABASE_URL = "https://sirawzydradgyzeuumyv.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_hgiyrGqjhlCls8zStzVQ_g_BUAnh4_-";
+    var SESSION_KEY = "troclocal_sb_session_v1";
+
     function showError(msg) {
       var box = document.getElementById("debugError");
       if (box) {
@@ -344,6 +354,99 @@
 
     function cloneDefaultState() {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadSession() {
+      try {
+        var raw = window.localStorage ? window.localStorage.getItem(SESSION_KEY) : null;
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    var session = loadSession();
+
+    function saveSession(next) {
+      session = next;
+      try {
+        if (window.localStorage) {
+          if (next) window.localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+          else window.localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function hasSupabaseKey() {
+      return SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf("COLLE_") !== 0;
+    }
+
+    async function sbAuth(endpoint, email, password) {
+      var res = await fetch(SUPABASE_URL + "/auth/v1/" + endpoint, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.msg || data.error_description || ("Auth HTTP " + res.status));
+      return data;
+    }
+
+    async function sbRest(path, options) {
+      options = options || {};
+      var token = (session && session.access_token) ? session.access_token : SUPABASE_ANON_KEY;
+      var headers = Object.assign({
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      }, options.headers || {});
+      var res = await fetch(SUPABASE_URL + "/rest/v1/" + path, Object.assign({}, options, { headers: headers }));
+      if (!res.ok) {
+        var txt = await res.text().catch(function () { return ""; });
+        throw new Error("REST HTTP " + res.status + " " + txt);
+      }
+      var text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function ensureProfile(user) {
+      if (!user || !user.id || !session || !session.access_token) return;
+      try {
+        await sbRest("profiles?on_conflict=id", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{
+            id: user.id,
+            display_name: (user.email || "Membre").split("@")[0],
+            city: state.city || "Dudelange"
+          }])
+        });
+      } catch (e) {}
+    }
+
+    async function syncFromCloud() {
+      if (!hasSupabaseKey()) return;
+      try {
+        var rows = await sbRest("listings?select=*&order=created_at.desc");
+        if (Array.isArray(rows) && rows.length) {
+          state.listings = rows.map(function (r) {
+            return {
+              id: r.id,
+              ownerId: r.owner_id,
+              title: r.title,
+              category: r.category,
+              city: r.city,
+              distanceKm: r.distance_km != null ? r.distance_km : 5,
+              owner: r.owner_id === (session && session.user && session.user.id) ? "Moi" : "Membre",
+              rating: 4.9,
+              offers: r.offers || r.title,
+              wants: r.wants || "Ouvert aux propositions",
+              desc: r.description || "",
+              boosted: Boolean(r.boosted)
+            };
+          });
+          saveState();
+          render();
+        }
+      } catch (e) {}
     }
 
     function loadState() {
@@ -518,219 +621,4 @@
                   '<strong>' + esc(s.listingTitle) + '</strong>' +
                   '<span class="msg-status ' + (s.status === "done" ? "st-done" : "st-pending") + '">' + (s.status === "done" ? "Conclu ✓" : "En cours") + '</span>' +
                 '</div>' +
-                '<p style="font-size:12px;color:var(--muted);margin:4px 0">Avec ' + esc(s.partner) + ' • Ton offre : <strong>' + esc(s.offeredItem) + '</strong></p>' +
-                '<div style="background:#F8FAFC;padding:8px;border-radius:8px;font-size:12px;margin:8px 0">' +
-                  (s.messages || []).map(function (m) { return '<div>• ' + esc(m) + '</div>'; }).join("") +
-                '</div>' +
-                '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                  '<button class="btn btn-ghost" data-reply="' + esc(s.id) + '">Envoyer un message</button>' +
-                  (s.status !== "done"
-                    ? '<button class="btn btn-primary" data-confirm="' + esc(s.id) + '">' + (s.myConfirm ? "En attente de l'autre..." : "Valider l'échange") + '</button>'
-                    : '') +
-                '</div>' +
-              '</div>'
-            );
-          }).join("") +
-        '</div>'
-      );
-    }
-
-    function renderProfile() {
-      return (
-        '<div class="section-card">' +
-          '<h2>👤 Mon inventaire (' + state.userInventory.length + ')</h2>' +
-          state.userInventory.map(function (i) {
-            return (
-              '<div class="msg-item">' +
-                '<strong>' + iconFor(i.category) + ' ' + esc(i.title) + '</strong>' +
-                '<div style="font-size:12px;color:var(--muted)">' + esc(i.category) + ' • Cherche : ' + esc(i.wants) + '</div>' +
-              '</div>'
-            );
-          }).join("") +
-          '<button class="btn btn-coral" id="openCreateBtn2">+ Ajouter un objet à troquer</button>' +
-        '</div>' +
-        '<div class="section-card">' +
-          '<h2>⭐ Troc+ & Monétisation</h2>' +
-          '<p style="font-size:13px;color:var(--muted);margin-bottom:10px">' +
-            'Statut : <strong>' + (state.isPlus ? "Actif (3,99 €/mois simulé)" : "Gratuit") + '</strong> • Favoris : ' + state.favorites.length +
-          '</p>' +
-          '<button class="btn btn-primary" id="togglePlusBtn">' + (state.isPlus ? "Désactiver la démo Troc+" : "Activer la démo Troc+") + '</button>' +
-        '</div>'
-      );
-    }
-
-    function openModal(html) {
-      document.getElementById("modalBox").innerHTML = html;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-    function closeModal() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function openCreateModal() {
-      var opts = CATEGORIES.map(function (c) {
-        return '<option value="' + esc(c.id) + '">' + c.icon + ' ' + esc(c.id) + '</option>';
-      }).join("");
-      openModal(
-        '<h3>Déposer une annonce de troc</h3>' +
-        '<input id="newTitle" placeholder="Titre (ex. Coffre de toit, Perceuse...)" />' +
-        '<select id="newCat">' + opts + '</select>' +
-        '<input id="newCity" placeholder="Ville (ex. Dudelange)" value="' + esc(state.city || "Dudelange") + '" />' +
-        '<input id="newWants" placeholder="Ce que tu recherches (ex. Véhicules, Bricolage...)" />' +
-        '<textarea id="newDesc" placeholder="État, dimensions, disponibilités..."></textarea>' +
-        '<div style="display:flex;gap:8px">' +
-          '<button class="btn btn-ghost" onclick="closeModal()">Annuler</button>' +
-          '<button class="btn btn-primary" id="saveListingBtn">Publier</button>' +
-        '</div>'
-      );
-      document.getElementById("saveListingBtn").onclick = function () {
-        var title = document.getElementById("newTitle").value.trim();
-        var category = document.getElementById("newCat").value;
-        var city = document.getElementById("newCity").value.trim() || "Local";
-        var wants = document.getElementById("newWants").value.trim() || "Ouvert aux propositions";
-        var desc = document.getElementById("newDesc").value.trim() || "Disponible pour échange en main propre.";
-        if (!title) return toast("Ajoute un titre.");
-        state.listings.unshift({
-          id: "l-" + Date.now(), title: title, category: category, city: city,
-          distanceKm: Math.floor(Math.random() * 20) + 2,
-          owner: "Moi", rating: 5.0, offers: title, wants: wants, desc: desc, boosted: false
-        });
-        state.userInventory.unshift({ id: "inv-" + Date.now(), title: title, category: category, wants: wants });
-        saveState();
-        closeModal();
-        toast("Annonce publiée !");
-        render();
-      };
-    }
-
-    function openTrocModal(listingId) {
-      var l = state.listings.find(function (x) { return x.id === listingId; });
-      if (!l) return;
-      openModal(
-        '<h3>Proposer un troc</h3>' +
-        '<p style="font-size:13px;color:var(--muted)">Pour : <strong>' + esc(l.title) + '</strong> (' + esc(l.owner) + ')</p>' +
-        '<select id="offerSelect">' +
-          state.userInventory.map(function (i) { return '<option value="' + esc(i.title) + '">' + esc(i.title) + '</option>'; }).join("") +
-          '<option value="Coup de main / service local">Coup de main / service local</option>' +
-        '</select>' +
-        '<textarea id="offerMsg" placeholder="Un petit message pour proposer le rendez-vous..."></textarea>' +
-        '<div style="display:flex;gap:8px">' +
-          '<button class="btn btn-ghost" onclick="closeModal()">Annuler</button>' +
-          '<button class="btn btn-coral" id="sendOfferBtn">Envoyer la proposition</button>' +
-        '</div>'
-      );
-      document.getElementById("sendOfferBtn").onclick = function () {
-        var offeredItem = document.getElementById("offerSelect").value;
-        var msg = document.getElementById("offerMsg").value.trim() || "Salut, je te propose cet échange !";
-        state.swaps.unshift({
-          id: "s-" + Date.now(), listingTitle: l.title, partner: l.owner,
-          offeredItem: offeredItem, status: "pending", myConfirm: false, partnerConfirm: false,
-          messages: [msg]
-        });
-        saveState();
-        closeModal();
-        state.tab = "messages";
-        toast("Proposition envoyée !");
-        render();
-      };
-    }
-
-    function bindEvents() {
-      var s = document.getElementById("searchInput");
-      if (s) s.onchange = function (e) { state.search = e.target.value; saveState(); render(); };
-      var c = document.getElementById("cityInput");
-      if (c) c.onchange = function (e) { state.city = e.target.value; saveState(); render(); };
-      var r = document.getElementById("kmRange");
-      if (r) r.oninput = function (e) {
-        state.maxKm = Number(e.target.value);
-        var lbl = document.getElementById("kmVal");
-        if (lbl) lbl.textContent = state.maxKm + " km";
-      };
-      if (r) r.onchange = function () { saveState(); render(); };
-
-      document.querySelectorAll("[data-cat]").forEach(function (b) {
-        b.onclick = function () { state.category = b.dataset.cat; saveState(); render(); };
-      });
-      document.querySelectorAll("[data-fav]").forEach(function (b) {
-        b.onclick = function () {
-          var id = b.dataset.fav;
-          state.favorites = state.favorites.indexOf(id) !== -1
-            ? state.favorites.filter(function (x) { return x !== id; })
-            : state.favorites.concat([id]);
-          saveState();
-          render();
-        };
-      });
-      document.querySelectorAll("[data-troc]").forEach(function (b) {
-        b.onclick = function () { openTrocModal(b.dataset.troc); };
-      });
-      document.querySelectorAll("[data-boost]").forEach(function (b) {
-        b.onclick = function () {
-          var l = state.listings.find(function (x) { return x.id === b.dataset.boost; });
-          if (l) { l.boosted = !l.boosted; saveState(); toast(l.boosted ? "Boost 48h activé !" : "Boost retiré"); render(); }
-        };
-      });
-      document.querySelectorAll("[data-reply]").forEach(function (b) {
-        b.onclick = function () {
-          var sw = state.swaps.find(function (x) { return x.id === b.dataset.reply; });
-          var txt = prompt("Ton message :");
-          if (sw && txt) { sw.messages.push(txt); saveState(); render(); }
-        };
-      });
-      document.querySelectorAll("[data-confirm]").forEach(function (b) {
-        b.onclick = function () {
-          var sw = state.swaps.find(function (x) { return x.id === b.dataset.confirm; });
-          if (!sw) return;
-          sw.myConfirm = true;
-          sw.status = "done";
-          state.completedSwaps += 1;
-          state.ecoKg += kgFor("Maison & Ameublement");
-          saveState();
-          toast("Échange validé !");
-          render();
-        };
-      });
-
-      var plusBtn = document.getElementById("plusBtn");
-      if (plusBtn) plusBtn.onclick = function () { state.tab = "profile"; render(); };
-      var togglePlus = document.getElementById("togglePlusBtn");
-      if (togglePlus) togglePlus.onclick = function () { state.isPlus = !state.isPlus; saveState(); render(); };
-      var c1 = document.getElementById("openCreateBtn");
-      if (c1) c1.onclick = openCreateModal;
-      var c2 = document.getElementById("openCreateBtn2");
-      if (c2) c2.onclick = openCreateModal;
-    }
-
-    function render() {
-      try {
-        var sub = document.getElementById("headerSubtitle");
-        if (sub) sub.textContent = state.isPlus ? "Membre Troc+ ⭐ • Alertes actives" : "Troc de proximité • Matching actif";
-
-        document.querySelectorAll(".nav-btn").forEach(function (btn) {
-          btn.classList.toggle("active", btn.dataset.tab === state.tab);
-        });
-
-        var app = document.getElementById("app");
-        if (!app) return;
-        if (state.tab === "explore") app.innerHTML = renderExplore();
-        else if (state.tab === "matches") app.innerHTML = renderMatches();
-        else if (state.tab === "messages") app.innerHTML = renderMessages();
-        else if (state.tab === "profile") app.innerHTML = renderProfile();
-
-        bindEvents();
-      } catch (e) {
-        showError("Erreur rendu : " + (e && e.message ? e.message : String(e)));
-      }
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(function (btn) {
-      btn.onclick = function () { state.tab = btn.dataset.tab; render(); };
-    });
-    document.getElementById("modalBackdrop").onclick = function (e) {
-      if (e.target.id === "modalBackdrop") closeModal();
-    };
-
-    render();
-  </script>
-</body>
-</html>
+                '<p style="font-size:12px;color:var(--muted);margin:4px 0">Avec ' + esc(
