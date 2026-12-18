@@ -2,6 +2,9 @@
   "appId": "com.troclocal.app",
   "appName": "TrocLocal",
   "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
   "server": {
     "androidScheme": "https"
   }
