@@ -30,7 +30,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
     }
 
     header {
@@ -50,23 +50,23 @@
       max-width: 960px;
       margin: 0 auto;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: var(--coral); display: grid; place-items: center;
-      font-weight: 800; font-size: 18px;
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-img {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #fff; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
     .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
-    .brand p { font-size: 11px; opacity: 0.9; }
+    .brand p { font-size: 11px; opacity: 0.92; }
 
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .pill-btn {
-      border: none; border-radius: 999px; padding: 7px 12px;
+      border: none; border-radius: 999px; padding: 8px 12px;
       font-size: 12px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px;
     }
     .pill-coral { background: var(--coral); color: #fff; }
-    .pill-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .pill-light { background: rgba(255,255,255,0.2); color: #fff; }
 
     main { max-width: 960px; margin: 0 auto; padding: 14px; }
 
@@ -75,9 +75,7 @@
       border-radius: var(--radius); padding: 12px; margin-bottom: 14px;
       display: grid; gap: 10px;
     }
-    .search-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
+    .search-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 620px) { .search-grid { grid-template-columns: 1fr; } }
 
     input, select, textarea {
@@ -126,7 +124,7 @@
     }
     .card.boosted { border: 2px solid var(--coral); }
     .thumb {
-      height: 138px; display: grid; place-items: center;
+      height: 132px; display: grid; place-items: center;
       font-size: 46px; position: relative;
       background: linear-gradient(135deg, var(--teal-light), #E0F2FE);
     }
@@ -162,7 +160,7 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
-    .section-card h2 { font-size: 16px; margin-bottom: 10px; }
+    .section-card h2 { font-size: 16px; margin-bottom: 8px; }
 
     .msg-item {
       border: 1px solid var(--border); border-radius: 12px;
@@ -208,7 +206,7 @@
     }
     .toast.show { display: block; }
     #debugError {
-      display: none; margin: 14px; padding: 12px; border-radius: 10px;
+      display: none; margin: 12px; padding: 12px; border-radius: 10px;
       background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5;
       font-size: 12px; white-space: pre-wrap;
     }
@@ -218,7 +216,11 @@
   <header>
     <div class="header-row">
       <div class="brand">
-        <div class="brand-badge">⇄</div>
+        <svg class="brand-img" viewBox="0 0 64 64" aria-label="TrocLocal">
+          <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
+          <path d="M18 24h22l-5-5m5 5-5 5" fill="none" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M46 40H24l5 5m-5-5 5-5" fill="none" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <div>
           <h1>TrocLocal v2</h1>
           <p id="headerSubtitle">Troc de proximité • Matching actif</p>
@@ -232,7 +234,9 @@
   </header>
 
   <div id="debugError"></div>
-  <main id="app"></main>
+  <main id="app">
+    <div class="section-card">Chargement des annonces de troc...</div>
+  </main>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="explore"><span>🔎</span>Explorer</button>
@@ -247,15 +251,23 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    window.addEventListener("error", function (e) {
-      const box = document.getElementById("debugError");
+    function showError(msg) {
+      var box = document.getElementById("debugError");
       if (box) {
         box.style.display = "block";
-        box.textContent = "Erreur app : " + (e.message || "inconnue") + (e.lineno ? " (ligne " + e.lineno + ")" : "");
+        box.textContent = msg;
       }
+    }
+
+    window.addEventListener("error", function (e) {
+      showError("Erreur JS : " + (e.message || "inconnue") + (e.lineno ? " (ligne " + e.lineno + ")" : ""));
     });
 
-    const CATEGORIES = [
+    window.addEventListener("unhandledrejection", function (e) {
+      showError("Promesse rejetée : " + (e.reason && e.reason.message ? e.reason.message : String(e.reason || "")));
+    });
+
+    var CATEGORIES = [
       { id: "Véhicules & Auto-Moto", icon: "🚗", kg: 45 },
       { id: "Bricolage & Outillage", icon: "🛠️", kg: 8 },
       { id: "Jardin & Extérieur", icon: "🌿", kg: 12 },
@@ -271,12 +283,12 @@
       { id: "Services & Coups de main", icon: "🤝", kg: 1 }
     ];
 
-    const DEFAULT_STATE = {
+    var DEFAULT_STATE = {
       tab: "explore",
       search: "",
       city: "",
       category: "Toutes",
-      maxKm: 50,
+      maxKm: 150,
       onlyMatches: false,
       isPlus: false,
       ecoKg: 18,
@@ -328,95 +340,130 @@
       ]
     };
 
-    const STORAGE_KEY = "troclocal_v2_state";
+    var STORAGE_KEY = "troclocal_v2_state";
 
     function cloneDefaultState() {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function loadState() {
+      var base = cloneDefaultState();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefaultState();
-        const parsed = JSON.parse(raw);
-        return Object.assign(cloneDefaultState(), parsed || {});
+        var raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+        if (!raw) return base;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return base;
+        return {
+          tab: parsed.tab || base.tab,
+          search: typeof parsed.search === "string" ? parsed.search : "",
+          city: typeof parsed.city === "string" ? parsed.city : "",
+          category: parsed.category || "Toutes",
+          maxKm: typeof parsed.maxKm === "number" ? parsed.maxKm : 150,
+          onlyMatches: Boolean(parsed.onlyMatches),
+          isPlus: Boolean(parsed.isPlus),
+          ecoKg: typeof parsed.ecoKg === "number" ? parsed.ecoKg : base.ecoKg,
+          completedSwaps: typeof parsed.completedSwaps === "number" ? parsed.completedSwaps : base.completedSwaps,
+          favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
+          userInventory: Array.isArray(parsed.userInventory) && parsed.userInventory.length ? parsed.userInventory : base.userInventory,
+          listings: Array.isArray(parsed.listings) && parsed.listings.length ? parsed.listings : base.listings,
+          swaps: Array.isArray(parsed.swaps) && parsed.swaps.length ? parsed.swaps : base.swaps
+        };
       } catch (e) {
-        return cloneDefaultState();
+        return base;
       }
     }
 
-    let state = loadState();
+    var state = loadState();
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
     function toast(msg) {
-      const el = document.getElementById("toast");
+      var el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       setTimeout(function () { el.classList.remove("show"); }, 2400);
     }
 
     function iconFor(cat) {
-      const found = CATEGORIES.find(function (c) { return c.id === cat; });
-      return found ? found.icon : "📦";
+      for (var i = 0; i < CATEGORIES.length; i++) {
+        if (CATEGORIES[i].id === cat) return CATEGORIES[i].icon;
+      }
+      return "📦";
     }
 
     function kgFor(cat) {
-      const found = CATEGORIES.find(function (c) { return c.id === cat; });
-      return found ? found.kg : 5;
+      for (var i = 0; i < CATEGORIES.length; i++) {
+        if (CATEGORIES[i].id === cat) return CATEGORIES[i].kg;
+      }
+      return 5;
     }
 
     function matchScore(listing) {
-      const myCats = (state.userInventory || []).map(function (i) { return i.category; });
-      const wantsLower = (listing.wants || "").toLowerCase();
-      let score = 0;
-      if (myCats.some(function (c) { return wantsLower.includes(String(c).toLowerCase()); })) score += 70;
+      var myCats = state.userInventory.map(function (i) { return i.category; });
+      var wantsLower = String(listing.wants || "").toLowerCase();
+      var score = 0;
+      if (myCats.some(function (c) { return wantsLower.indexOf(String(c).toLowerCase()) !== -1; })) score += 70;
       if (listing.distanceKm <= 15) score += 20;
       if (listing.rating >= 4.8) score += 10;
       return Math.min(100, score);
     }
 
     function filteredListings() {
-      return (state.listings || [])
+      return state.listings
         .filter(function (l) {
-          const q = (state.search || "").trim().toLowerCase();
-          const c = (state.city || "").trim().toLowerCase();
-          const okQ = !q || l.title.toLowerCase().includes(q) || l.wants.toLowerCase().includes(q) || l.desc.toLowerCase().includes(q);
-          const okCity = !c || l.city.toLowerCase().includes(c);
-          const okCat = state.category === "Toutes" || l.category === state.category;
-          const okDist = l.distanceKm <= state.maxKm;
-          const okMatch = !state.onlyMatches || matchScore(l) >= 70;
-          return okQ && okCity && okCat && okDist && okMatch;
+          var q = String(state.search || "").trim().toLowerCase();
+          var c = String(state.city || "").trim().toLowerCase();
+          var okQ = !q || (l.title + " " + l.wants + " " + l.desc).toLowerCase().indexOf(q) !== -1;
+          var okCity = !c || String(l.city || "").toLowerCase().indexOf(c) !== -1;
+          var okCat = state.category === "Toutes" || l.category === state.category;
+          var okDist = Number(l.distanceKm || 0) <= Number(state.maxKm || 150);
+          return okQ && okCity && okCat && okDist;
         })
         .sort(function (a, b) {
           return (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0) || matchScore(b) - matchScore(a);
         });
     }
 
-    function render() {
-      document.getElementById("headerSubtitle").textContent =
-        state.isPlus ? "Membre Troc+ ⭐ • Alertes actives" : "Troc de proximité • Matching actif";
-
-      document.querySelectorAll(".nav-btn").forEach(function (btn) {
-        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
       });
+    }
 
-      const app = document.getElementById("app");
-      if (state.tab === "explore") app.innerHTML = renderExplore();
-      else if (state.tab === "matches") app.innerHTML = renderMatches();
-      else if (state.tab === "messages") app.innerHTML = renderMessages();
-      else if (state.tab === "profile") app.innerHTML = renderProfile();
-
-      bindEvents();
+    function renderCard(l) {
+      var score = matchScore(l);
+      var isFav = state.favorites.indexOf(l.id) !== -1;
+      return (
+        '<article class="card ' + (l.boosted ? "boosted" : "") + '">' +
+          '<div class="thumb">' +
+            (score >= 70 ? '<span class="badge badge-match">Match ' + score + '%</span>' : '') +
+            (l.boosted ? '<span class="badge badge-boost">Boost 48h</span>' : '') +
+            '<span>' + iconFor(l.category) + '</span>' +
+            '<button class="fav-btn" data-fav="' + esc(l.id) + '">' + (isFav ? "❤️" : "🤍") + '</button>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="meta"><span>' + esc(l.category) + '</span><span>' + esc(l.city) + ' • ' + esc(l.distanceKm) + ' km</span></div>' +
+            '<div class="title">' + esc(l.title) + '</div>' +
+            '<p style="font-size:12px;color:var(--muted)">' + esc(l.desc) + '</p>' +
+            '<div class="want"><strong>Recherche :</strong> ' + esc(l.wants) + '</div>' +
+            '<div class="meta"><span>' + esc(l.owner) + '</span><span>★ ' + esc(l.rating) + '</span></div>' +
+            '<div class="card-actions">' +
+              '<button class="btn btn-primary" data-troc="' + esc(l.id) + '">Proposer un troc</button>' +
+              '<button class="btn btn-ghost" data-boost="' + esc(l.id) + '" title="Booster">🚀</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
     }
 
     function renderExplore() {
-      const items = filteredListings();
-      const chips = ["Toutes"].concat(CATEGORIES.map(function (c) { return c.id; }));
+      var items = filteredListings();
+      var chips = ["Toutes"].concat(CATEGORIES.map(function (c) { return c.id; }));
       return (
         '<div class="stats-grid">' +
           '<div class="stat-card"><div class="stat-val">' + state.listings.length + '</div><div class="stat-lbl">Annonces actives</div></div>' +
@@ -446,12 +493,244 @@
       );
     }
 
-    function renderCard(l) {
-      const score = matchScore(l);
-      const isFav = (state.favorites || []).includes(l.id);
+    function renderMatches() {
+      var matched = state.listings.filter(function (l) { return matchScore(l) >= 70; });
+      var cats = state.userInventory.map(function (i) { return i.category; }).join(", ") || "aucun objet";
       return (
-        '<article class="card ' + (l.boosted ? "boosted" : "") + '">' +
-          '<div class="thumb">' +
-            (score >= 70 ? '<span class="badge badge-match">Match ' + score + '%</span>' : '') +
-            (l.boosted ? '<span class="badge badge-boost">Boost 48h</span>' : '') +
-            '<span>' + iconFor
+        '<div class="section-card">' +
+          '<h2>✨ Matchs intelligents (' + matched.length + ')</h2>' +
+          '<p style="font-size:13px;color:var(--muted)">Basés sur les rubriques de ton inventaire (' + esc(cats) + ').</p>' +
+        '</div>' +
+        '<div class="grid">' +
+          (matched.length ? matched.map(renderCard).join("") : '<div class="section-card">Ajoute d\'autres objets dans ton profil pour débloquer plus de matchs.</div>') +
+        '</div>'
+      );
+    }
+
+    function renderMessages() {
+      return (
+        '<div class="section-card">' +
+          '<h2>💬 Propositions & double validation</h2>' +
+          state.swaps.map(function (s) {
+            return (
+              '<div class="msg-item">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+                  '<strong>' + esc(s.listingTitle) + '</strong>' +
+                  '<span class="msg-status ' + (s.status === "done" ? "st-done" : "st-pending") + '">' + (s.status === "done" ? "Conclu ✓" : "En cours") + '</span>' +
+                '</div>' +
+                '<p style="font-size:12px;color:var(--muted);margin:4px 0">Avec ' + esc(s.partner) + ' • Ton offre : <strong>' + esc(s.offeredItem) + '</strong></p>' +
+                '<div style="background:#F8FAFC;padding:8px;border-radius:8px;font-size:12px;margin:8px 0">' +
+                  (s.messages || []).map(function (m) { return '<div>• ' + esc(m) + '</div>'; }).join("") +
+                '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                  '<button class="btn btn-ghost" data-reply="' + esc(s.id) + '">Envoyer un message</button>' +
+                  (s.status !== "done"
+                    ? '<button class="btn btn-primary" data-confirm="' + esc(s.id) + '">' + (s.myConfirm ? "En attente de l'autre..." : "Valider l'échange") + '</button>'
+                    : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join("") +
+        '</div>'
+      );
+    }
+
+    function renderProfile() {
+      return (
+        '<div class="section-card">' +
+          '<h2>👤 Mon inventaire (' + state.userInventory.length + ')</h2>' +
+          state.userInventory.map(function (i) {
+            return (
+              '<div class="msg-item">' +
+                '<strong>' + iconFor(i.category) + ' ' + esc(i.title) + '</strong>' +
+                '<div style="font-size:12px;color:var(--muted)">' + esc(i.category) + ' • Cherche : ' + esc(i.wants) + '</div>' +
+              '</div>'
+            );
+          }).join("") +
+          '<button class="btn btn-coral" id="openCreateBtn2">+ Ajouter un objet à troquer</button>' +
+        '</div>' +
+        '<div class="section-card">' +
+          '<h2>⭐ Troc+ & Monétisation</h2>' +
+          '<p style="font-size:13px;color:var(--muted);margin-bottom:10px">' +
+            'Statut : <strong>' + (state.isPlus ? "Actif (3,99 €/mois simulé)" : "Gratuit") + '</strong> • Favoris : ' + state.favorites.length +
+          '</p>' +
+          '<button class="btn btn-primary" id="togglePlusBtn">' + (state.isPlus ? "Désactiver la démo Troc+" : "Activer la démo Troc+") + '</button>' +
+        '</div>'
+      );
+    }
+
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function openCreateModal() {
+      var opts = CATEGORIES.map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + c.icon + ' ' + esc(c.id) + '</option>';
+      }).join("");
+      openModal(
+        '<h3>Déposer une annonce de troc</h3>' +
+        '<input id="newTitle" placeholder="Titre (ex. Coffre de toit, Perceuse...)" />' +
+        '<select id="newCat">' + opts + '</select>' +
+        '<input id="newCity" placeholder="Ville (ex. Dudelange)" value="' + esc(state.city || "Dudelange") + '" />' +
+        '<input id="newWants" placeholder="Ce que tu recherches (ex. Véhicules, Bricolage...)" />' +
+        '<textarea id="newDesc" placeholder="État, dimensions, disponibilités..."></textarea>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-ghost" onclick="closeModal()">Annuler</button>' +
+          '<button class="btn btn-primary" id="saveListingBtn">Publier</button>' +
+        '</div>'
+      );
+      document.getElementById("saveListingBtn").onclick = function () {
+        var title = document.getElementById("newTitle").value.trim();
+        var category = document.getElementById("newCat").value;
+        var city = document.getElementById("newCity").value.trim() || "Local";
+        var wants = document.getElementById("newWants").value.trim() || "Ouvert aux propositions";
+        var desc = document.getElementById("newDesc").value.trim() || "Disponible pour échange en main propre.";
+        if (!title) return toast("Ajoute un titre.");
+        state.listings.unshift({
+          id: "l-" + Date.now(), title: title, category: category, city: city,
+          distanceKm: Math.floor(Math.random() * 20) + 2,
+          owner: "Moi", rating: 5.0, offers: title, wants: wants, desc: desc, boosted: false
+        });
+        state.userInventory.unshift({ id: "inv-" + Date.now(), title: title, category: category, wants: wants });
+        saveState();
+        closeModal();
+        toast("Annonce publiée !");
+        render();
+      };
+    }
+
+    function openTrocModal(listingId) {
+      var l = state.listings.find(function (x) { return x.id === listingId; });
+      if (!l) return;
+      openModal(
+        '<h3>Proposer un troc</h3>' +
+        '<p style="font-size:13px;color:var(--muted)">Pour : <strong>' + esc(l.title) + '</strong> (' + esc(l.owner) + ')</p>' +
+        '<select id="offerSelect">' +
+          state.userInventory.map(function (i) { return '<option value="' + esc(i.title) + '">' + esc(i.title) + '</option>'; }).join("") +
+          '<option value="Coup de main / service local">Coup de main / service local</option>' +
+        '</select>' +
+        '<textarea id="offerMsg" placeholder="Un petit message pour proposer le rendez-vous..."></textarea>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-ghost" onclick="closeModal()">Annuler</button>' +
+          '<button class="btn btn-coral" id="sendOfferBtn">Envoyer la proposition</button>' +
+        '</div>'
+      );
+      document.getElementById("sendOfferBtn").onclick = function () {
+        var offeredItem = document.getElementById("offerSelect").value;
+        var msg = document.getElementById("offerMsg").value.trim() || "Salut, je te propose cet échange !";
+        state.swaps.unshift({
+          id: "s-" + Date.now(), listingTitle: l.title, partner: l.owner,
+          offeredItem: offeredItem, status: "pending", myConfirm: false, partnerConfirm: false,
+          messages: [msg]
+        });
+        saveState();
+        closeModal();
+        state.tab = "messages";
+        toast("Proposition envoyée !");
+        render();
+      };
+    }
+
+    function bindEvents() {
+      var s = document.getElementById("searchInput");
+      if (s) s.onchange = function (e) { state.search = e.target.value; saveState(); render(); };
+      var c = document.getElementById("cityInput");
+      if (c) c.onchange = function (e) { state.city = e.target.value; saveState(); render(); };
+      var r = document.getElementById("kmRange");
+      if (r) r.oninput = function (e) {
+        state.maxKm = Number(e.target.value);
+        var lbl = document.getElementById("kmVal");
+        if (lbl) lbl.textContent = state.maxKm + " km";
+      };
+      if (r) r.onchange = function () { saveState(); render(); };
+
+      document.querySelectorAll("[data-cat]").forEach(function (b) {
+        b.onclick = function () { state.category = b.dataset.cat; saveState(); render(); };
+      });
+      document.querySelectorAll("[data-fav]").forEach(function (b) {
+        b.onclick = function () {
+          var id = b.dataset.fav;
+          state.favorites = state.favorites.indexOf(id) !== -1
+            ? state.favorites.filter(function (x) { return x !== id; })
+            : state.favorites.concat([id]);
+          saveState();
+          render();
+        };
+      });
+      document.querySelectorAll("[data-troc]").forEach(function (b) {
+        b.onclick = function () { openTrocModal(b.dataset.troc); };
+      });
+      document.querySelectorAll("[data-boost]").forEach(function (b) {
+        b.onclick = function () {
+          var l = state.listings.find(function (x) { return x.id === b.dataset.boost; });
+          if (l) { l.boosted = !l.boosted; saveState(); toast(l.boosted ? "Boost 48h activé !" : "Boost retiré"); render(); }
+        };
+      });
+      document.querySelectorAll("[data-reply]").forEach(function (b) {
+        b.onclick = function () {
+          var sw = state.swaps.find(function (x) { return x.id === b.dataset.reply; });
+          var txt = prompt("Ton message :");
+          if (sw && txt) { sw.messages.push(txt); saveState(); render(); }
+        };
+      });
+      document.querySelectorAll("[data-confirm]").forEach(function (b) {
+        b.onclick = function () {
+          var sw = state.swaps.find(function (x) { return x.id === b.dataset.confirm; });
+          if (!sw) return;
+          sw.myConfirm = true;
+          sw.status = "done";
+          state.completedSwaps += 1;
+          state.ecoKg += kgFor("Maison & Ameublement");
+          saveState();
+          toast("Échange validé !");
+          render();
+        };
+      });
+
+      var plusBtn = document.getElementById("plusBtn");
+      if (plusBtn) plusBtn.onclick = function () { state.tab = "profile"; render(); };
+      var togglePlus = document.getElementById("togglePlusBtn");
+      if (togglePlus) togglePlus.onclick = function () { state.isPlus = !state.isPlus; saveState(); render(); };
+      var c1 = document.getElementById("openCreateBtn");
+      if (c1) c1.onclick = openCreateModal;
+      var c2 = document.getElementById("openCreateBtn2");
+      if (c2) c2.onclick = openCreateModal;
+    }
+
+    function render() {
+      try {
+        var sub = document.getElementById("headerSubtitle");
+        if (sub) sub.textContent = state.isPlus ? "Membre Troc+ ⭐ • Alertes actives" : "Troc de proximité • Matching actif";
+
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+        });
+
+        var app = document.getElementById("app");
+        if (!app) return;
+        if (state.tab === "explore") app.innerHTML = renderExplore();
+        else if (state.tab === "matches") app.innerHTML = renderMatches();
+        else if (state.tab === "messages") app.innerHTML = renderMessages();
+        else if (state.tab === "profile") app.innerHTML = renderProfile();
+
+        bindEvents();
+      } catch (e) {
+        showError("Erreur rendu : " + (e && e.message ? e.message : String(e)));
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.onclick = function () { state.tab = btn.dataset.tab; render(); };
+    });
+    document.getElementById("modalBackdrop").onclick = function (e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    };
+
+    render();
+  </script>
+</body>
+</html>
